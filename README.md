@@ -1,77 +1,122 @@
-# API-Driven Interactive Wildfire Event Detection Using MODIS/VIIRS
+# PyroScope: Interactive Wildfire and Thermal Anomaly Early Detection System Using Satellite APIs
 
-## Brief Description
-This repository contains the project documentation, system architecture, and source code for an API-driven interactive wildfire and thermal anomaly early detection system. The project focuses on transforming raw, fragmented satellite thermal anomaly data feeds from MODIS and VIIRS sensors into structured, spatiotemporally clustered wildfire events presented through an interactive web visualization workflow.
+PyroScope turns NASA FIRMS MODIS/VIIRS thermal-anomaly detections for Kazakhstan into
+spatiotemporally coherent **candidate wildfire events** and presents them through a REST API and an
+interactive web map. It cleans the raw feed (removes static/industrial heat sources and low-confidence
+detections), groups detections with spatiotemporal DBSCAN (3 km, 2 days), computes event metrics
+(area, duration, fire radiative power, priority, status) and lets users explore events, raw points,
+statistics and method parameters.
 
----
-
-## Problem Statement, Target Users, and Expected Outcomes
-
-### Problem Statement
-Satellite remote sensing using MODIS and VIIRS sensors provides vital global active-fire observations. However, raw satellite detections represent unverified thermal anomalies—which can include false alarms, hot smoke, or agricultural burning—rather than coherent, verified fire events. Furthermore, they are typically distributed as raw data feeds rather than integrated monitoring workflows. There is a lack of lightweight, accessible architectures that continuously retrieve API data, process anomalies, cluster related points into discrete fire events, and present them in an interactive map interface.
-
-### Target Users
-- Environmental researchers and data analysts requiring structured satellite data for event-level analysis.
-- Monitoring personnel and operators who need to inspect active fire locations efficiently without manually parsing thousands of raw, unclustered satellite data points.
-
-### Expected Outcomes
-1. An automated API-driven retrieval pipeline for near-real-time MODIS and VIIRS thermal anomaly observations.
-2. A spatiotemporal clustering algorithm that aggregates individual pixel detections into coherent, meaningful wildfire events.
-3. An interactive web mapping interface designed to improve event identification, reduce manual inspection effort, and enhance overall interpretability compared to unclustered point displays.
+> Research prototype. Outputs are candidate events derived from satellite thermal anomalies, not
+> confirmed fires, and the system is not an official emergency alert service.
 
 ---
 
-## Team Members, Responsibilities, and Supervisor
+## Problem, target users and expected outcomes
 
-- **Danel Li** (Group: SE-2406) — Lead Backend Engineer & Systems Architect:System architecture design, RESTful API pipeline development (FastAPI), spatial database modeling (PostgreSQL + PostGIS), core data ingestion from NASA FIRMS APIs, and server-side spatiotemporal clustering pipeline (DBSCAN/HDBSCAN)
-- **Ramina Kuzhentayeva** (Group: SE-2406) — Lead Frontend Engineer & Algorithm Specialist:Web GIS architecture, Figma design system, Mapbox GL JS integration, implementation of client-side spatial filtering algorithms, bounding-box spatial queries optimization, and geospatial data transformation logic for dynamic map rendering and multi-parameter anomaly filtering.
-- **Supervisor:** Alshynov Shynggys
+**Problem.** FIRMS distributes each satellite detection as a separate point. For Kazakhstan in 2025 the
+feed contained 142,803 records; about a quarter of the raw VIIRS records came from non-vegetation sources
+(gas flares, industrial heat), and one large steppe fire produced almost 3,000 separate points. There is
+no lightweight, open tool that turns this feed into understandable fire events for Kazakhstan.
 
----
+**Target users.** Environmental analysts and researchers; monitoring operators in emergency and forestry
+services; students and educators in GIS and remote sensing.
 
-## Project Scope and Current Development Status
-
-### Project Scope
-- **Included:** Integration of NASA FIRMS / MODIS and VIIRS APIs, backend data preprocessing, implementation of spatiotemporal clustering algorithms, comparative evaluation against unclustered baselines, and a prototype interactive web map.
-- **Excluded:** Building proprietary satellite hardware, training original low-level sensor classification neural networks, or handling real-time firefighting resource dispatch.
-
-### Current Development Status
-- **Phase:** Analysis, Architecture Design, and Planning (Pre-Defense 1 preparation).
-- **Completed Deliverables:** Project proposal, literature review (12+ sources), existing systems and technology comparisons, requirements specification, architectural diagrams, and verification plan.
-- **Next Steps:** Setting up the core backend retrieval scripts and implementing initial clustering logic.
+**Expected outcomes.** A reproducible data pipeline, a documented REST API, an interactive web map, and
+an evaluation of whether event aggregation improves reliability, temporal coherence and interpretability
+compared with raw points. Details: [docs/charter.md](docs/charter.md).
 
 ---
 
-## Selected Technologies
+## Team, responsibilities and supervisor
 
-- **Backend Language:** Python (chosen for rich geospatial data libraries and API integrations).
-- **Geospatial & Data Processing:** Pandas, GeoPandas, Shapely.
-- **Satellite Data Sources:** NASA FIRMS / MODIS (Collection 6) & VIIRS (375 m) APIs.
-- **Database & Storage:** PostgreSQL / PostGIS (planned for spatial data management).
-- **Frontend & Visualization:** Interactive web map interface (framework to be finalized during prototyping).
-- **Version Control & Project Management:** Git, GitHub, YouTrack.
+| Member | Responsibilities |
+|---|---|
+| **Danel Li** (SE-2406) | Project coordination and repository; NASA FIRMS data acquisition and cleaning; spatiotemporal clustering and event summaries; statistical evaluation; FastAPI backend, tests and CI; first version of the web client and its API integration; deployment |
+| **Ramina Kuzhentayeva** (SE-2406) | Literature review and related-work analysis; UI kit and design system (Figma); further development of the web client (UX, accessibility, responsive layout); usability evaluation and user discussions; user documentation |
 
----
-
-## Links and Documentation
+**Supervisor:** Shynggys Alshynov
 
 ---
 
-## Setup, Execution, and Testing Instructions
+## Current status (Capstone PA1, December 2026)
 
-*(This section will be updated as runnable code modules become available during development).*
+Implemented (from the Research Methods and Tools course, PRs #1–#18):
+- data pipeline for FIRMS archives (VIIRS NOAA-20, VIIRS Suomi NPP, MODIS) and the FIRMS Area API;
+- rule-based cleaning with a data-quality report; spatiotemporal DBSCAN; event summaries;
+- evaluation of H1 and H2 and a 12-setting sensitivity analysis on the 2025 dataset;
+- FastAPI REST API (14 endpoints, 17 automated tests);
+- web client (React + MapLibre GL JS): map, events table, analytics, methodology, live refresh.
+
+Planned in the capstone: CI and deployment, user discussions, usability study (H3), multi-year data,
+feasibility study of national Kazakhstani fire-tracking sources. See [docs/charter.md](docs/charter.md).
+
+---
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Data source | NASA FIRMS country archives and Area API |
+| Processing | Python 3.9+, pandas, NumPy, SciPy, scikit-learn |
+| Event detection | Spatiotemporal DBSCAN (haversine ball-tree, sparse neighbourhood graph) |
+| Storage | Versioned run folders (CSV, GeoJSON, JSON metadata); PostgreSQL/PostGIS planned for multi-year data |
+| Backend | FastAPI, Uvicorn, pytest |
+| Frontend | React 18, Vite, MapLibre GL JS (no access token needed) |
+| Process | GitHub (feature branches `DIP-N-...`, pull requests, tags), YouTrack Scrum board |
+
+Justification of the choices: [docs/comparative_analysis.md](docs/comparative_analysis.md).
+
+---
+
+## Links and documentation
+
+- Task board (YouTrack): https://wildfire-detection-api.youtrack.cloud/agiles/204-0
+- Project charter, scope, MVP and success criteria: [docs/charter.md](docs/charter.md)
+- Evidence of relevance: [docs/evidence_of_relevance.md](docs/evidence_of_relevance.md)
+- Literature review and analysis table: [docs/literature_review.md](docs/literature_review.md)
+- Existing systems and technology comparison: [docs/comparative_analysis.md](docs/comparative_analysis.md)
+- Requirements: [docs/requirements_spec.md](docs/requirements_spec.md)
+- Backend, data and method: [docs/backend.md](docs/backend.md)
+- API contract: [docs/api_contract.md](docs/api_contract.md)
+- Results tables: [docs/results/results_tables.md](docs/results/results_tables.md)
+- AI use log: [docs/ai-log.md](docs/ai-log.md)
+
+---
+
+## Setup, execution and testing
 
 ### Prerequisites
-- Python 3.10+
+- Python 3.9+
+- Node.js 18+ and npm
 - Git
 
-### Quick start
+### 1. Backend
 ```bash
 git clone https://github.com/dannieey/wildfire-detection-api.git
 cd wildfire-detection-api
-pip install -r requirements.txt && pytest
-python -m src.pipeline --name kz_2025 --viirs data/raw/viirs-jpss1_2025_Kazakhstan.csv --modis data/raw/modis_2025_Kazakhstan.csv
-uvicorn src.api.app:app --reload --port 8000
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env        # add FIRMS_MAP_KEY only if you need live data; never commit .env
+pytest                      # all tests should pass
 ```
-Full instructions (data download, outputs, method parameters): [docs/backend.md](docs/backend.md).
-API contract for the frontend: [docs/api_contract.md](docs/api_contract.md).
+
+### 2. Data
+Download the 2025 country files for Kazakhstan from https://firms.modaps.eosdis.nasa.gov/country/
+into `data/raw/` and run the pipeline (file names and options: [docs/backend.md](docs/backend.md)):
+```bash
+python -m src.pipeline --name kz_2025 \
+  --viirs data/raw/viirs-jpss1_2025_Kazakhstan.csv data/raw/viirs-snpp_2025_Kazakhstan.csv \
+  --modis data/raw/modis_2025_Kazakhstan.csv --sensitivity
+```
+
+### 3. Run
+```bash
+uvicorn src.api.app:app --reload --port 8000     # API docs: http://127.0.0.1:8000/docs
+cd frontend && npm install && npm run dev         # web client: http://127.0.0.1:5173
+```
+
+---
+
+## Data attribution
+Active-fire data: NASA FIRMS (LANCE). Administrative boundaries: geoBoundaries (CC BY 4.0).
