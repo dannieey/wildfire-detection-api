@@ -1,56 +1,101 @@
-import { useEffect, useRef, useState } from 'react';
-import mapboxgl from 'mapbox-gl';
+import { useCallback, useEffect, useState } from 'react';
+import { api } from './lib/api.js';
+import { useApi } from './lib/hooks.js';
+import TopBar from './components/TopBar.jsx';
+import MapPage from './pages/MapPage.jsx';
+import EventsPage from './pages/EventsPage.jsx';
+import AnalyticsPage from './pages/AnalyticsPage.jsx';
+import MethodologyPage from './pages/MethodologyPage.jsx';
+
+const PAGES = [
+  { id: 'map', label: 'Map', icon: '◉' },
+  { id: 'events', label: 'Events', icon: '☰' },
+  { id: 'analytics', label: 'Analytics', icon: '▥' },
+  { id: 'methodology', label: 'Methodology', icon: '∑' },
+];
+
+const DEFAULT_FILTERS = { start: '', end: '', sensor: '', region: '', minPriority: '', hidePersistent: true };
+
+function pageFromHash() {
+  const h = window.location.hash.replace('#/', '').split('?')[0];
+  return PAGES.some((p) => p.id === h) ? h : 'map';
+}
 
 export default function App() {
-  const mapContainer = useRef(null);
-  const mapRef = useRef(null);
-  const [mapStatus, setMapStatus] = useState('Checking map configuration…');
-  const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim();
+  const [page, setPage] = useState(pageFromHash());
+  const [dataset, setDataset] = useState('kz_2025');
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [selectedId, setSelectedId] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!token) {
-      setMapStatus('Mapbox token is not configured. Add VITE_MAPBOX_ACCESS_TOKEN to frontend/.env to enable the basemap.');
-      return undefined;
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const go = (id) => { window.location.hash = `#/${id}`; };
+
+  const health = useApi(() => api.health(), [reloadKey]);
+  const datasets = useApi(() => api.datasets(), [reloadKey]);
+  const meta = useApi(() => api.meta({ dataset }), [dataset, reloadKey]);
+
+  // Reset period to the dataset's period when the dataset changes
+  useEffect(() => {
+    if (meta.data?.period_start) {
+      setFilters((f) => ({ ...f, start: meta.data.period_start.slice(0, 10), end: meta.data.period_end.slice(0, 10), region: '' }));
     }
-    mapboxgl.accessToken = token;
-    const map = new mapboxgl.Map({
-      container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/dark-v11',
-      center: [20, 20],
-      zoom: 1.2,
-      attributionControl: true,
-    });
-    mapRef.current = map;
-    map.addControl(new mapboxgl.NavigationControl(), 'top-right');
-    map.on('load', () => setMapStatus('Basemap loaded. Satellite event layers will be added in a later integration task.'));
-    map.on('error', () => setMapStatus('Map could not load. Check token permissions and network connection.'));
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-  }, [token]);
+  }, [meta.data?.dataset, meta.data?.generated_at]);
+
+  const openEvent = useCallback((id) => { setSelectedId(id); go('map'); }, []);
+  const ready = !!meta.data && !!filters.start;
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <div className="brand-mark">✳</div>
-        <div><strong>PyroScope</strong><span>Wildfire event intelligence</span></div>
-        <span className="status">FRONTEND BOILERPLATE</span>
-      </header>
-      <section className="intro">
-        <p className="eyebrow">DIP-12 · FRONTEND FOUNDATION</p>
-        <h1>Wildfire event overview</h1>
-        <p className="subtitle">Mapbox GL JS scaffold ready for future MODIS/VIIRS event layers.</p>
-      </section>
-      <section className="map-panel">
-        <div className="panel-head"><div><strong>Interactive basemap</strong><small>Mapbox GL JS · dark style</small></div><span className="tag">MAP PREVIEW</span></div>
-        <div className="map-area">
-          <div ref={mapContainer} className="map-container" />
-          {!token && <div className="map-placeholder"><div className="placeholder-icon">⌖</div><h2>Mapbox token needed</h2><p>{mapStatus}</p><code>VITE_MAPBOX_ACCESS_TOKEN=your_public_token</code></div>}
+    <div className="app">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">🔥</div>
+          <div><strong>PyroScope</strong><span>Wildfire event monitor</span></div>
         </div>
-        <div className="map-status">{mapStatus}</div>
-      </section>
-      <p className="note">This is a setup scaffold, not a live wildfire monitoring system. No NASA FIRMS data or fire-event detections are loaded yet.</p>
-    </main>
+        <nav>
+          {PAGES.map((p) => (
+            <button key={p.id} className={page === p.id ? 'active' : ''} onClick={() => go(p.id)}>
+              <span className="nav-icon">{p.icon}</span>{p.label}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <p>Data: NASA FIRMS (MODIS, VIIRS)</p>
+          <p>Research prototype, not an official emergency alert system.</p>
+        </div>
+      </aside>
+
+      <main className="main">
+        <TopBar
+          page={PAGES.find((p) => p.id === page)?.label}
+          dataset={dataset}
+          setDataset={(d) => { setSelectedId(null); setDataset(d); }}
+          datasets={datasets.data || []}
+          meta={meta.data}
+          health={health}
+          onRefreshed={() => { setDataset('live'); setReloadKey((k) => k + 1); }}
+        />
+        {health.error && (
+          <div className="banner error">
+            Backend is not reachable. Start it with <code>uvicorn src.api.app:app --reload --port 8000</code> and reload this page.
+          </div>
+        )}
+        {meta.error && !health.error && (
+          <div className="banner error">Dataset “{dataset}” is not available: {meta.error.message}</div>
+        )}
+        {ready && page === 'map' && (
+          <MapPage dataset={dataset} meta={meta.data} filters={filters} setFilters={setFilters}
+            selectedId={selectedId} setSelectedId={setSelectedId} reloadKey={reloadKey} />
+        )}
+        {ready && page === 'events' && <EventsPage dataset={dataset} meta={meta.data} filters={filters} setFilters={setFilters} openEvent={openEvent} />}
+        {ready && page === 'analytics' && <AnalyticsPage dataset={dataset} meta={meta.data} filters={filters} setFilters={setFilters} />}
+        {ready && page === 'methodology' && <MethodologyPage dataset={dataset} />}
+        {!ready && !health.error && !meta.error && <div className="loading-page">Loading dataset…</div>}
+      </main>
+    </div>
   );
 }
