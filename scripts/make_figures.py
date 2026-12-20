@@ -94,7 +94,6 @@ def main():
                     va="center", fontsize=8, color=INK2)
     ax.set_xlabel("VIIRS records remaining")
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
-    ax.set_title("Figure 1. VIIRS data-cleaning flow", loc="left")
     ax.grid(axis="y", visible=False)
     ax.set_xlim(0, max(values) * 1.15)
     save(fig, "fig1_cleaning_flow")
@@ -113,7 +112,6 @@ def main():
     ax.annotate(f"{m['VIIRS'].max():,}", (peak - 1 - w / 2, m["VIIRS"].max()), xytext=(0, 3),
                 textcoords="offset points", ha="center", fontsize=8, color=INK2)
     ax.legend(loc="upper right")
-    ax.set_title("Figure 2. Monthly thermal-anomaly detections, Kazakhstan 2025", loc="left")
     ax.grid(axis="x", visible=False)
     save(fig, "fig2_monthly_detections")
     t_month = m.reset_index().rename(columns={"month": "Month"})
@@ -132,7 +130,6 @@ def main():
     ax.set_xlabel("Cleaned detections (VIIRS + MODIS)")
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.set_xlim(0, reg["Detections"].max() * 1.15)
-    ax.set_title("Figure 3. Detections by region (pre-2018 ADM1 boundaries)", loc="left")
     ax.grid(axis="y", visible=False)
     save(fig, "fig3_regions")
     t_reg = reg.sort_values("Detections", ascending=False).reset_index().rename(columns={"region": "Region"})
@@ -163,7 +160,6 @@ def main():
     ax.set_xlabel("Longitude (°E)")
     ax.set_ylabel("Latitude (°N)")
     ax.legend(loc="lower left", title="VIIRS candidate events (size = detections)", title_fontsize=8, fontsize=8)
-    ax.set_title("Figure 4. Spatial distribution of candidate wildfire events, 2025", loc="left")
     ax.grid(False)
     save(fig, "fig4_event_map")
 
@@ -178,7 +174,6 @@ def main():
     ax.set_ylim(0, 100)
     ax.set_xlabel("VIIRS item size (detections per candidate event)")
     ax.set_ylabel("Confirmed by MODIS (%)")
-    ax.set_title("Figure 5. Cross-sensor confirmation by event size (H1)", loc="left")
     ax.grid(axis="x", visible=False)
     save(fig, "fig5_h1_confirmation")
     ct = h1["contingency_table"]["values"]
@@ -215,7 +210,6 @@ def main():
     bar_labels(ax, bars, "{:.1f}%")
     ax.set_ylabel("Events spanning > 7 days (%)")
     ax.set_ylim(0, max(vals) * 1.2)
-    ax.set_title("Figure 6. Temporal over-merging of events (H2)", loc="left")
     ax.grid(axis="x", visible=False)
     save(fig, "fig6_h2_overmerging")
 
@@ -238,7 +232,6 @@ def main():
         ax.grid(False)
         for s in ax.spines.values():
             s.set_visible(False)
-        ax.set_title("Figure 7. Review-load reduction across parameters", loc="left")
         save(fig, "fig7_sensitivity")
         t_s = sens[["eps_km", "eps_days", "n_events", "n_isolated", "noise_pct", "reduction_pct",
                     "share_events_over_7_days"]].copy()
