@@ -83,7 +83,27 @@ def h1_cross_sensor_test(clustered_viirs: pd.DataFrame, modis: pd.DataFrame, mat
     if len(by_bin) >= 2:
         chi2_b, p_b, dof_b, _ = stats.chi2_contingency(by_bin.to_numpy())
         result["size_bin_chi2"] = {"chi2": round(float(chi2_b), 3), "dof": int(dof_b), "p_value": float(p_b)}
+    result["null_model"] = h1_null_model(ev["size"], ev["confirmed"], float(rate_iso))
     return result
+
+
+def h1_null_model(sizes: pd.Series, confirmed: pd.Series, p_point: float) -> dict:
+    """Is the higher confirmation of events explained only by their number of detections?
+
+    Null: each of the k detections of an event is confirmed independently with the rate of
+    isolated detections, so P(event confirmed) = 1 - (1 - p_point) ** k. The observed number of
+    confirmed events is compared with this expectation (Poisson-binomial, normal approximation,
+    one-sided). A result that is not above the null must be reported as such.
+    """
+    p = 1 - (1 - p_point) ** sizes.to_numpy(dtype=float)
+    observed, expected, var = float(confirmed.sum()), float(p.sum()), float((p * (1 - p)).sum())
+    z = (observed - expected) / np.sqrt(var) if var > 0 else 0.0
+    return {
+        "point_rate_isolated": round(p_point, 4),
+        "observed_rate": round(observed / len(p), 4), "expected_rate_under_null": round(expected / len(p), 4),
+        "z": round(float(z), 3), "p_value_one_sided": float(stats.norm.sf(z)),
+        "events_exceed_null": bool(stats.norm.sf(z) < 0.05),
+    }
 
 
 def describe_clustering(df_clustered: pd.DataFrame, events: pd.DataFrame) -> dict:
