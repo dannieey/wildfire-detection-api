@@ -15,7 +15,7 @@
 <rect x="1050" width="190" height="90" rx="12" fill="#67d5a5"/><text x="1064" y="116" class="body">Success / ready</text><text x="1064" y="137" class="small">#67D5A5</text></g>
 <text x="56" y="415" class="h2">02 / Type scale</text><rect x="56" y="435" width="600" height="205" rx="16" class="panel"/>
 <text x="82" y="480" class="title" style="font-size:28px">Dashboard title</text><text x="82" y="519" class="h2">Panel heading / semibold</text><text x="82" y="552" class="body">Body text — clear, concise, readable.</text><text x="82" y="581" class="small">Metadata · timestamps · secondary labels</text><text x="82" y="612" class="label">UPPERCASE EYEBROW / 11 PX</text>
-<text x="710" y="415" class="h2">03 / Controls & status</text><rect x="710" y="435" width="674" height="205" rx="16" class="panel"/>
+<text x="710" y="415" class="h2">03 / Controls &amp; status</text><rect x="710" y="435" width="674" height="205" rx="16" class="panel"/>
 <rect x="738" y="466" width="170" height="42" rx="9" fill="#ff784f"/><text x="760" y="492" class="body" style="fill:#1d1714;font-weight:700">Primary action</text>
 <rect x="926" y="466" width="150" height="42" rx="9" fill="#17232e" stroke="#263442"/><text x="952" y="492" class="body">Secondary</text>
 <rect x="1095" y="466" width="90" height="30" rx="6" fill="#42251f"/><text x="1110" y="486" class="small" style="fill:#ff9b7d;font-weight:700">HIGH</text>
