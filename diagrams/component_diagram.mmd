@@ -1,35 +1,21 @@
-graph TB
-    subgraph Client [" <b>Frontend Application (Web Map)</b> "]
-        UI["<b>Mapbox / Leaflet UI</b><br/>Interactive Map & Filter Controls"]
-    end
-
-    subgraph Backend [" <b>Backend Service (FastAPI)</b> "]
-        Router["<b>REST API Router</b><br/>Exposes GeoJSON Endpoints"]
-        Ingestion["<b>Ingestion Service</b><br/>Pipeline for NASA FIRMS data"]
-        Clustering["<b>Clustering Engine</b><br/>DBSCAN / HDBSCAN Algorithm"]
-    end
-
-    subgraph Data [" <b>Database Infrastructure</b> "]
-        DB[("<b>PostgreSQL + PostGIS</b><br/>Spatial Tables & Indexing")]
-    end
-
-    subgraph ExternalServices [" <b>External Data Sources</b> "]
-        FIRMS_API["<b>NASA FIRMS REST API</b>"]
-    end
-
-    FIRMS_API -->|Download CSV/JSON| Ingestion
-    Ingestion -->|Store Spatial Points| DB
-    DB -->|Query Anomalies| Clustering
-    Clustering -->|Generate Events| Router
-    Router -->|GeoJSON Response| UI
-
-    classDef frontend fill:#2b7cff,stroke:#1a5bb8,color:#fff;
-    classDef backend fill:#009688,stroke:#00695c,color:#fff;
-    classDef db fill:#ff9800,stroke:#e65100,color:#fff;
-    classDef ext fill:#78909c,stroke:#37474f,color:#fff;
-
-    class UI frontend;
-    class Router,Ingestion,Clustering backend;
-    class DB db;
-    class FIRMS_API ext;
-    
+flowchart TB
+  F["NASA FIRMS: yearly archives, Area API"]
+  subgraph PIPE["Processing pipeline (src/pipeline.py)"]
+    direction LR
+    I["<b>Ingestion</b><br/>firms_client.py<br/>schema.py"] --> C["<b>Cleaning</b><br/>clean.py<br/>regions.py"] --> K["<b>Event detection</b><br/>st_dbscan.py<br/>events.py"] --> E["<b>Evaluation</b><br/>evaluation.py"]
+  end
+  subgraph BACK["Backend and client"]
+    direction LR
+    D[("<b>Run folder</b><br/>CSV, GeoJSON,<br/>JSON")] -->|"load, cache"| Q["<b>Query service</b><br/>service.py"] --> R["<b>REST API</b><br/>FastAPI, app.py"] -->|"JSON, GeoJSON"| W["<b>Web client</b><br/>React, MapLibre"]
+  end
+  F -->|CSV| PIPE
+  PIPE -->|"writes run folder (export.py)"| BACK
+  BACK -.->|"POST /refresh starts a background run"| PIPE
+  classDef e fill:#eee,stroke:#777,color:#111
+  classDef c fill:#fff,stroke:#b4531a,color:#111
+  classDef d fill:#fbeebf,stroke:#a37a00,color:#111
+  classDef w fill:#dbe7f5,stroke:#2b5c8a,color:#111
+  class F e
+  class I,C,K,E,Q,R c
+  class D d
+  class W w

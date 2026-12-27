@@ -1,0 +1,18 @@
+flowchart LR
+  BR["<b>User device</b><br/>browser, WebGL"]
+  subgraph H["Docker host (laptop or VM)"]
+    N["<b>web</b> container<br/>nginx: static client,<br/>/api proxy, port 8080"]
+    A["<b>api</b> container<br/>Uvicorn, FastAPI,<br/>port 8000"]
+    V[("<b>volume ./data</b>")]
+    N -->|/api| A
+    A --- V
+  end
+  F["NASA FIRMS"]
+  BR -->|HTTP| N
+  A -->|"HTTPS, key<br/>from .env"| F
+  classDef c fill:#fff,stroke:#b4531a,color:#111
+  classDef e fill:#eee,stroke:#777,color:#111
+  classDef d fill:#fbeebf,stroke:#a37a00,color:#111
+  class N,A c
+  class BR,F e
+  class V d

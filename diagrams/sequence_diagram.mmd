@@ -1,0 +1,24 @@
+sequenceDiagram
+  actor U as Operator
+  participant W as Web client
+  participant A as REST API
+  participant P as Pipeline
+  participant F as FIRMS Area API
+  U->>W: press Refresh
+  W->>A: POST /refresh?days=3
+  alt MAP_KEY missing
+    A-->>W: 503 with explanation
+  else key configured
+    A-->>W: 202 started
+    A->>P: background task
+    P->>F: GET csv for each source (up to 3 attempts)
+    F-->>P: detections
+    P->>P: clean, cluster, summarise, save run "live"
+    loop until finished
+      W->>A: GET /refresh/status
+      A-->>W: running or finished
+    end
+    W->>A: GET /events?dataset=live
+    A-->>W: GeoJSON events
+    W-->>U: updated map
+  end

@@ -1,20 +1,16 @@
-graph LR
-    User["<b>Monitoring Operator / Researcher</b><br/><i>[Person]</i><br/>Inspects thermal anomalies and<br/>clustered wildfire events."]
-    
-    System["<b>Wildfire Detection System</b><br/><i>[Software System]</i><br/>Retrieves, clusters, and displays<br/>satellite active-fire data."]
-    
-    FIRMS["<b>NASA FIRMS API</b><br/><i>[External System]</i><br/>Provides MODIS & VIIRS<br/>thermal anomaly data feeds."]
-    
-    Mapbox["<b>Mapbox / Tile Services</b><br/><i>[External System]</i><br/>Provides vector base maps<br/>and geospatial visual tiles."]
-
-    User -->|Views active fires & applies filters| System
-    System -->|Fetches active fire observations| FIRMS
-    User -->|Loads base map tiles| Mapbox
-
-    classDef person fill:#08427b,stroke:#073b6f,color:#fff;
-    classDef system fill:#1168bd,stroke:#0e5296,color:#fff;
-    classDef external fill:#999999,stroke:#666666,color:#fff;
-
-    class User person;
-    class System system;
-    class FIRMS,Mapbox external;
+flowchart LR
+  U["<b>Analyst / monitoring operator</b><br/>[person]"]
+  S["<b>PyroScope</b><br/>[software system]<br/>cleans detections, builds candidate<br/>fire events, serves API and web map"]
+  T["<b>Third-party client</b><br/>[external system] GIS, scripts"]
+  F["<b>NASA FIRMS</b><br/>[external system]<br/>yearly archives, Area API"]
+  B["<b>CARTO basemap</b><br/>[external system] map tiles"]
+  U -->|"explores events, exports data"| S
+  T -->|"REST: GeoJSON, CSV"| S
+  S -->|"HTTPS + MAP_KEY: CSV"| F
+  U -.->|"browser loads tiles"| B
+  classDef p fill:#dbe7f5,stroke:#2b5c8a,color:#111
+  classDef s fill:#f7d9c4,stroke:#b4531a,color:#111
+  classDef e fill:#eeeeee,stroke:#777,color:#111
+  class U p
+  class S s
+  class F,B,T e
