@@ -23,7 +23,7 @@ Reproducible with the project pipeline ([backend.md](backend.md), [results](resu
 Findings that shape the design:
 - **Volume.** More than 100,000 detections remain after cleaning, with peaks of about 27,000 VIIRS detections in April and 13,000 in October.
 - **Contamination.** 23.5% of raw VIIRS records are non-vegetation sources (gas flares, static heat).
-- **Redundancy.** One steppe fire in Kostanay region (late August 2025) produced 2,996 VIIRS points; clustering summarises it as one event of about 2,793 km² lasting 134 hours.
+- **Redundancy.** One steppe fire in Kostanay region (from 31 August 2025) produced 1,785 VIIRS points; clustering summarises it as one event of about 2,793 km² lasting 134 hours.
 - **Persistent sources.** Some locations produce detections on more than 30 days within 2 km; several are industrial sites not flagged as static sources.
 
 ## 3. Verified findings and assumptions

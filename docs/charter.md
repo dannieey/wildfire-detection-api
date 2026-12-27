@@ -15,7 +15,7 @@ Capstone Project (CP 2026), 6B06102 Software Engineering. Agreed in Week 1; asse
 ## 2. Problem
 NASA FIRMS distributes satellite fire detections as individual hot pixels. For Kazakhstan in 2025 the
 feed contained 142,803 records; 23.5% of raw VIIRS records were non-vegetation sources (gas flares,
-industrial heat), and one steppe fire produced 2,996 separate points. Existing portals either show raw
+industrial heat), and one steppe fire produced 1,785 separate points. Existing portals either show raw
 points or provide fire-event products only for other regions or with a long delay. There is no
 lightweight, open and reproducible tool that retrieves FIRMS data for Kazakhstan, removes non-fire heat
 sources, groups detections into spatiotemporally coherent candidate events, and presents them with their

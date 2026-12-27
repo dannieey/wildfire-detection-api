@@ -1,28 +1,24 @@
-# Verification, Risk Management, and Supervisor Feedback
+# Verification and evaluation plan, supervisor feedback
 
-## 1. Verification and Evaluation Plan
-To demonstrate the successful achievement of the project aim—evaluating whether an integrated lightweight workflow improves wildfire event identification—the following verification strategy and metrics will be applied:
+## 1. Test levels
+| Level | What | When |
+|---|---|---|
+| Unit and service | `tests/test_pipeline.py`, `tests/test_requirements.py` | every pull request |
+| HTTP | `tests/test_api.py` | every pull request (CI) |
+| Performance | `python -m scripts.benchmark` and `--url` | before each tag |
+| Manual | AT-13 to AT-15 in the SRS | before each tag |
+| Usability | [evaluation/h3_protocol.md](evaluation/h3_protocol.md) | weeks 5-7 |
 
-### Evaluation Metrics
-- **Spatial Accuracy (Cluster Agreement):** Percentage of detected spatial clusters matching a benchmark reference event set.
-- **Processing Latency:** Time taken by the API pipeline to fetch, parse, cluster, and serve daily global/regional thermal anomaly feeds.
-- **User Efficiency (Reduction in Manual Inspection):** Comparing the time required by an operator to review raw unclustered point detections versus clustered event summaries.
+## 2. Evaluation protocol
+| Aim | Baseline | Metric and test |
+|---|---|---|
+| H1 | Isolated VIIRS detections | MODIS confirmation within 3 km and 1 day; chi-square, odds ratio, null model |
+| H2 | Spatial-only DBSCAN with the same distance | Duration, share over 7 days; one-sided Mann-Whitney U |
+| H3 | Raw-point map | Task time, correctness, SUS; Wilcoxon |
+| Workload | Cleaned VIIRS points | 1 - (events + isolated) / detections, target >= 75 % |
 
-### Baseline Solution for Comparison
-- **Unclustered Baseline:** Raw point-detection feed from NASA FIRMS without spatiotemporal aggregation or filtering. Evaluation will measure how much clustering reduces cognitive load and redundant visual inspection.
-
----
-
-## 2. Project Risk Management & Dependencies
-
-| Risk ID | Risk Description | Probability | Impact | Mitigation Strategy |
-| :--- | :--- | :--- | :--- | :--- |
-| **RS-01** | NASA FIRMS API rate limits or downtime during peak fire seasons. | Medium | High | Implement local caching of recent query responses and graceful error handling with fallback data. |
-| **RS-02** | High computational overhead during spatial clustering of dense thermal points. | Medium | Medium | Optimize spatial indexing using PostGIS R-Trees and bound geographic filter areas. |
-| **RS-03** | Frontend map rendering performance bottlenecks with large datasets. | Low | Medium | Utilize client-side marker clustering and viewport culling in Mapbox GL. |
-| **RS-04** | Schedule delays due to synchronization between backend and frontend tasks. | Low | High | Maintain modular REST API contracts (GeoJSON) early to decouple frontend/backend development. |
-
----
+Parameters stay frozen (3 km, 2 days, 2 points); the 2024 archive is used as unseen data.
+Risks: [pm/risk_register.md](pm/risk_register.md).
 
 ## 3. Supervisor Feedback & Revisions Log
 *This section records feedback received from the project supervisor during preliminary checkpoints and the planned responses.*
