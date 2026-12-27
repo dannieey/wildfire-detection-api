@@ -75,3 +75,16 @@ Dataset: `kz_2025`, period 2025-01-01 to 2025-12-31, 103,853 cleaned detections,
 | 5 | 1 | 8267 | 5993 | 6.61 | 84.27 | 0.45 |
 | 5 | 2 | 7493 | 4847 | 5.35 | 86.39 | 1.19 |
 | 5 | 3 | 7005 | 4388 | 4.84 | 87.43 | 2.14 |
+
+
+**Table 6. H1 null model (real 2025 data, December 2026)**
+
+| Measure | Value |
+|---|---|
+| Observed confirmation rate of events | 33.0% |
+| Expected from the number of detections alone, 1 - (1 - 0.0726)^k | 33.1% |
+| One-sided p-value (z = -0.29) | 0.62 |
+
+Confirmation by size: isolated 7.3%, 2-4 points 17.2%, 5-19 points 49.0%, 20+ points 82.5%.
+The higher confirmation of events is explained by their size; clustering adds no measurable reliability beyond it.
+The null assumes independent detections, which is a simplification.

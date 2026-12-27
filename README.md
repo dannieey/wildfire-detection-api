@@ -16,7 +16,7 @@ statistics and method parameters.
 
 **Problem.** FIRMS distributes each satellite detection as a separate point. For Kazakhstan in 2025 the
 feed contained 142,803 records; about a quarter of the raw VIIRS records came from non-vegetation sources
-(gas flares, industrial heat), and one large steppe fire produced almost 3,000 separate points. There is
+(gas flares, industrial heat), and one large steppe fire produced 1,785 separate points. There is
 no lightweight, open tool that turns this feed into understandable fire events for Kazakhstan.
 
 **Target users.** Environmental analysts and researchers; monitoring operators in emergency and forestry
@@ -39,13 +39,13 @@ compared with raw points. Details: [docs/charter.md](docs/charter.md).
 
 ---
 
-## Current status (Capstone PA1, December 2026)
+## Current status (Capstone, December 2026)
 
-Implemented (from the Research Methods and Tools course, PRs #1–#18):
+Implemented:
 - data pipeline for FIRMS archives (VIIRS NOAA-20, VIIRS Suomi NPP, MODIS) and the FIRMS Area API;
 - rule-based cleaning with a data-quality report; spatiotemporal DBSCAN; event summaries;
 - evaluation of H1 and H2 and a 12-setting sensitivity analysis on the 2025 dataset;
-- FastAPI REST API (14 endpoints, 17 automated tests);
+- FastAPI REST API (14 endpoints, 38 automated tests);
 - web client (React + MapLibre GL JS): map, events table, analytics, methodology, live refresh.
 
 Planned in the capstone: CI and deployment, user discussions, usability study (H3), multi-year data,
@@ -80,6 +80,9 @@ Justification of the choices: [docs/comparative_analysis.md](docs/comparative_an
 - Backend, data and method: [docs/backend.md](docs/backend.md)
 - API contract: [docs/api_contract.md](docs/api_contract.md)
 - Results tables: [docs/results/results_tables.md](docs/results/results_tables.md)
+- Architecture decisions: [docs/adr](docs/adr); diagrams: [diagrams](diagrams)
+- Plan, progress and risks: [docs/pm](docs/pm)
+- Verification plan and H3 protocol: [docs/verification_and_risks.md](docs/verification_and_risks.md)
 - AI use log: [docs/ai-log.md](docs/ai-log.md)
 
 ---
@@ -114,6 +117,12 @@ python -m src.pipeline --name kz_2025 \
 ```bash
 uvicorn src.api.app:app --reload --port 8000     # API docs: http://127.0.0.1:8000/docs
 cd frontend && npm install && npm run dev         # web client: http://127.0.0.1:5173
+```
+
+### 4. Containers and benchmark
+```bash
+docker compose up --build          # web client http://localhost:8080
+python -m scripts.benchmark        # speed check on synthetic data
 ```
 
 ---

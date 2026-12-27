@@ -1,0 +1,33 @@
+{
+  "dataset": "kz_2025 (real FIRMS data)",
+  "null_model": {
+    "point_rate_isolated": 0.0726,
+    "observed_rate": 0.3298,
+    "expected_rate_under_null": 0.3311,
+    "z": -0.294,
+    "p_value_one_sided": 0.6154949183534569,
+    "events_exceed_null": false
+  },
+  "by_size_bin": [
+    {
+      "size_bin": "1 (isolated)",
+      "n": 5798,
+      "confirmation_rate": 0.0726
+    },
+    {
+      "size_bin": "2-4",
+      "n": 4999,
+      "confirmation_rate": 0.1722
+    },
+    {
+      "size_bin": "5-19",
+      "n": 2813,
+      "confirmation_rate": 0.4895
+    },
+    {
+      "size_bin": "20+",
+      "n": 684,
+      "confirmation_rate": 0.8246
+    }
+  ]
+}
