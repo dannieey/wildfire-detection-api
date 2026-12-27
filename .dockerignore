@@ -1,0 +1,8 @@
+.git
+.env
+.venv
+frontend
+data/raw
+data/processed
+docs
+tests
