@@ -1,0 +1,16 @@
+# docker compose up --build   -> web client http://localhost:8080, API docs http://localhost:8000/docs
+# Put a processed dataset in data/processed/kz_2025 first (docs/backend.md).
+services:
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /app/data
+    ports: ["8000:8000"]
+    volumes: ["./data:/app/data"]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["8080:80"]
